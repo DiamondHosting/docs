@@ -167,7 +167,7 @@ AI 助理只會看到金鑰範圍內的工具；超出範圍的操作會被拒�
 
 | 工具 | 參數 | 說明 |
 | :--- | :--- | :--- |
-| `list_servers` | `query?`、`page?` | 列出可存取的伺服器，`query` 比對名稱、描述或 UUID |
+| `list_servers` | `query?`、`page?`、`type?` | 列出可存取的伺服器，`query` 比對名稱、描述或 UUID；`type` 僅供站方管理員列出其他使用者的伺服器 |
 | `get_server` | `server` | 伺服器詳細資料 |
 | `get_server_status` | `server` | 電源狀態與 CPU、記憶體、硬碟、網路用量 |
 | `get_tps` | `server` | TPS 與 MSPT（需在伺服器「設定」頁開啟「TPS／MSPT 監測」） |
