@@ -159,7 +159,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
     | `allowed_ips` | 否 | 允許使用此金鑰的 IP 位址陣列（最多 50 筆，可使用 CIDR）。省略或空陣列表示不限制。 |
     | `scope` | 否 | 權限範圍：`read`（唯讀）、`operate`（可操作）或 `full`（完整）。**省略時為 `full`**。 |
 
-*   **回應**: 完整金鑰只會在建立時回傳一次（`meta.secret_token`），請立即妥善保存。
+*   **回應**: `attributes` 包含 `identifier`、`description`、`allowed_ips`、`scope`、`last_used_at` 與 `created_at`；完整金鑰只會在建立時回傳一次（`meta.secret_token`），請立即妥善保存。列出 API 金鑰時，每把金鑰的 `attributes` 也會包含 `scope`。
 
 ### 刪除 API 金鑰
 *   **方法**: `DELETE`
