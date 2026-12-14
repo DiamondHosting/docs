@@ -1,0 +1,251 @@
+---
+title: AI 助理（MCP）
+description: 讓 Claude Code、Cursor、VS Code、Codex CLI 等 AI 助理透過 MCP 查詢與管理您的伺服器。
+icon: Bot
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+MCP（Model Context Protocol）是讓 AI 助理連接外部服務的開放標準。設定鑽石託管的 MCP 伺服器後，您可以直接用對話請 AI 助理查詢伺服器狀態、讀取日誌找出開不起來或卡頓的原因、修改設定、安裝插件與模組、建立備份或管理玩家。AI 助理使用您的 API 金鑰操作，能做的事情由金鑰的[權限範圍](/docs/client-api#權限範圍)決定。
+
+## 連線資訊
+
+<ApiBasePath>https://dash.diamondhost.tw/api/mcp</ApiBasePath>
+
+| 項目 | 說明 |
+| :--- | :--- |
+| 傳輸方式 | Streamable HTTP（無狀態，回應為 JSON） |
+| 驗證方式 | 請求標頭 `Authorization: Bearer <API 金鑰>`，與 Client API 使用同一把金鑰 |
+| 協定版本 | `2026-07-28`、`2025-11-25`、`2025-06-18`、`2025-03-26` |
+| 支援的用戶端 | 可以自訂請求標頭的用戶端，例如 Claude Code、Cursor、VS Code、Codex CLI |
+
+<Callout type="warn" title="Claude.ai 網頁版與 ChatGPT 尚未支援">
+  Claude.ai 網頁版與 ChatGPT 的自訂連接器需要 OAuth 登入，目前尚未支援，之後會提供。
+</Callout>
+
+## 開始使用
+
+<Steps>
+<Step>
+### 建立 API 金鑰
+
+登入[鑽石託管面板](https://dash.diamondhost.tw)，前往 **「帳戶設定」→「API 金鑰」** 建立金鑰，並依下方建議選擇權限範圍。建議同時填寫「允許的 IP」，只允許您自己的電腦使用。金鑰（`ptlc_` 開頭）只會顯示一次，請立即妥善保存。
+</Step>
+
+<Step>
+### 將金鑰設為環境變數
+
+不要把金鑰直接寫進設定檔，改用環境變數 `DIAMONDHOST_API_KEY`：
+
+<Tabs items={['macOS / Linux', 'Windows']}>
+  <Tab value="macOS / Linux">
+    ```bash
+    # 寫入 ~/.zshrc 或 ~/.bashrc 後重新開啟終端機
+    export DIAMONDHOST_API_KEY='ptlc_your_secret_api_key'
+    ```
+  </Tab>
+  <Tab value="Windows">
+    ```powershell
+    # 設定使用者環境變數後，重新開啟終端機與編輯器
+    [Environment]::SetEnvironmentVariable('DIAMONDHOST_API_KEY', 'ptlc_your_secret_api_key', 'User')
+    ```
+  </Tab>
+</Tabs>
+</Step>
+
+<Step>
+### 在 AI 工具中加入 MCP 伺服器
+
+依您使用的工具，參考下方「[各工具設定方式](#各工具設定方式)」。
+</Step>
+
+<Step>
+### 開始對話
+
+設定完成後重新啟動 AI 工具，試著輸入「列出我的伺服器」。AI 助理會先呼叫 `list_servers` 找出您的伺服器，再進行後續操作。
+</Step>
+</Steps>
+
+## 選擇金鑰權限範圍
+
+| 範圍 | AI 助理可以做的事 | 建議 |
+| :--- | :--- | :--- |
+| 唯讀（`read`） | 查詢伺服器、資源、TPS、檔案、日誌、備份、排程、玩家與已安裝模組 | **建議從這裡開始**。適合排錯與查詢，不會變更任何東西。 |
+| 可操作（`operate`） | 唯讀的全部，加上傳送指令、開關機、寫入與搬移檔案、建立備份、建立／修改／執行排程、修改設定與啟動變數、管理白名單／OP／封鎖、從 Modrinth 安裝插件與模組 | 熟悉後用於**日常管理**。 |
+| 完整（`full`） | 與登入面板相同，包含刪除檔案（移到回收桶）與備份、還原備份、重新安裝伺服器、新增或修改排程裡的工作 | **只在真的需要時**建立，用完即刪除。 |
+
+AI 助理只會看到金鑰範圍內的工具；超出範圍的操作會被拒絕（HTTP 403），不會執行。排程裡的工作可以設成刪除檔案或輪替備份，因此新增或修改工作只開放給完整範圍；可操作範圍仍可執行既有的排程。
+
+## 各工具設定方式
+
+<Tabs items={['Claude Code', 'Cursor', 'VS Code', 'Codex CLI']}>
+  <Tab value="Claude Code">
+    在終端機執行以下指令。請使用**單引號**，讓 Claude Code 在執行時才讀取環境變數，而不是把金鑰寫進設定檔：
+
+    ```bash
+    claude mcp add --transport http --scope user diamondhost https://dash.diamondhost.tw/api/mcp \
+      --header 'Authorization: Bearer ${DIAMONDHOST_API_KEY}'
+    ```
+
+    啟動 Claude Code 後，可用 `/mcp` 確認 `diamondhost` 已連線。安裝下方的 [Agent Skill 外掛](#agent-skill)時會一併完成這項設定。
+  </Tab>
+  <Tab value="Cursor">
+    編輯 `~/.cursor/mcp.json`（所有專案）或專案內的 `.cursor/mcp.json`：
+
+    ```json
+    {
+      "mcpServers": {
+        "diamondhost": {
+          "url": "https://dash.diamondhost.tw/api/mcp",
+          "headers": {
+            "Authorization": "Bearer ${env:DIAMONDHOST_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab value="VS Code">
+    在專案建立 `.vscode/mcp.json`。啟動伺服器時 VS Code 會以隱藏輸入的方式詢問金鑰，金鑰不會寫進檔案：
+
+    ```json
+    {
+      "inputs": [
+        {
+          "type": "promptString",
+          "id": "diamondhost-api-key",
+          "description": "鑽石託管 API 金鑰（ptlc_ 開頭）",
+          "password": true
+        }
+      ],
+      "servers": {
+        "diamondhost": {
+          "type": "http",
+          "url": "https://dash.diamondhost.tw/api/mcp",
+          "headers": {
+            "Authorization": "Bearer ${input:diamondhost-api-key}"
+          }
+        }
+      }
+    }
+    ```
+
+    若您使用 VS Code 新版的 Copilot 設定檔 `~/.copilot/mcp-config.json`（不支援 `inputs`），請改從環境變數讀取：
+
+    ```json
+    {
+      "mcpServers": {
+        "diamondhost": {
+          "type": "http",
+          "url": "https://dash.diamondhost.tw/api/mcp",
+          "headers": {
+            "Authorization": "Bearer ${DIAMONDHOST_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab value="Codex CLI">
+    編輯 `~/.codex/config.toml`：
+
+    ```toml
+    [mcp_servers.diamondhost]
+    url = "https://dash.diamondhost.tw/api/mcp"
+    bearer_token_env_var = "DIAMONDHOST_API_KEY"
+    ```
+  </Tab>
+</Tabs>
+
+## 可用工具
+
+工具參數中的 `server` 是 `list_servers` 回傳的伺服器短識別碼（或 UUID）。
+
+### 唯讀
+
+| 工具 | 參數 | 說明 |
+| :--- | :--- | :--- |
+| `list_servers` | `query?`、`page?` | 列出可存取的伺服器，`query` 比對名稱、描述或 UUID |
+| `get_server` | `server` | 伺服器詳細資料 |
+| `get_server_status` | `server` | 電源狀態與 CPU、記憶體、硬碟、網路用量 |
+| `get_tps` | `server` | TPS 與 MSPT（需在伺服器「設定」頁開啟「TPS／MSPT 監測」） |
+| `list_files` | `server`、`directory?` | 列出目錄內容 |
+| `read_file` | `server`、`path`、`tail_lines?`、`max_bytes?` | 讀取文字檔，可只讀結尾；預設最多回傳 64 KB（`max_bytes` 最多 256 KB） |
+| `read_console_log` | `server`、`lines?` | 讀取 `/logs/latest.log` 的結尾（預設 200 行，最多 1000 行） |
+| `scan_logs` | `server` | 列出記錄檔與當機報告（名稱、路徑、大小、修改時間、類型，新的在前），不分析內容；再用 `read_file` 讀取 |
+| `list_backups` | `server` | 列出備份 |
+| `list_schedules` | `server` | 列出排程與任務 |
+| `get_startup` | `server` | 啟動設定與啟動變數 |
+| `get_server_properties` | `server`、`file?` | 讀取 `server.properties`（或 `file` 指定的設定檔）的設定與 `revision` |
+| `list_activity` | `server`、`page?` | 伺服器活動紀錄 |
+| `list_allocations` | `server` | 連接埠配置 |
+| `list_players` | `server` | 線上玩家、OP、白名單與封鎖清單 |
+| `list_installed_mods` | `server`、`type?` | 已安裝的模組與插件；`type` 不填時兩種都列 |
+| `search_mods` | `server`、`query`、`type`、`page?` | 在 Modrinth 搜尋符合伺服器版本的插件或模組（`query` 與 `type` 必填，每頁 10 筆） |
+
+### 可操作
+
+| 工具 | 參數 | 說明 |
+| :--- | :--- | :--- |
+| `send_command` | `server`、`command` | 傳送控制台指令 |
+| `set_power_state` | `server`、`signal` | 開機、關機、重新啟動或強制停止（`start`、`stop`、`restart`、`kill`） |
+| `write_file` | `server`、`path`、`content` | 寫入（覆寫）檔案 |
+| `rename_file` | `server`、`root?`、`from`、`to` | 重新命名或移動檔案；目的地有同名檔案時會被取代 |
+| `create_folder` | `server`、`root?`、`name` | 建立資料夾 |
+| `create_backup` | `server`、`name?` | 建立備份 |
+| `update_server_properties` | `server`、`values`、`file?`、`revision?` | 修改設定，`values` 只放要改的鍵與新值；帶上 `get_server_properties` 的 `revision` 可避免蓋掉期間的變更，沒給時工具會先讀取一次 |
+| `set_startup_variable` | `server`、`key`、`value` | 修改啟動變數 |
+| `run_schedule` | `server`、`schedule_id` | 立即執行排程；排程的工作可能刪除檔案或輪替備份，執行前請先確認工作內容 |
+| `manage_player` | `server`、`action`、`player`、`reason?` | `whitelist_add`、`op`、`ban` 填玩家名稱；`whitelist_remove`、`deop`、`unban`、`kick` 可填名稱或 UUID。`kick` 與 `ban` 沒給 `reason` 時使用預設理由 |
+| `install_mod` | `server`、`type`、`project_id`、`version_id` | 從 Modrinth 安裝插件或模組 |
+
+### 完整
+
+| 工具 | 參數 | 說明 |
+| :--- | :--- | :--- |
+| `delete_files` | `server`、`root?`、`files` | 將檔案或資料夾移到回收桶，可在面板還原；永久刪除只能在面板的回收桶操作 |
+| `restore_backup` | `server`、`backup`、`truncate?` | 以備份覆蓋目前的伺服器檔案；`truncate` 為 `true` 時會先刪除伺服器上的所有檔案 |
+| `delete_backup` | `server`、`backup` | 刪除備份 |
+| `reinstall_server` | `server` | 重新安裝伺服器 |
+
+## 對話範例
+
+- 「幫我看 survival 伺服器為什麼開不起來」
+- 「最近玩家說很卡，幫我查 TPS 跟資源用量」
+- 「幫我在大廳伺服器裝 LuckPerms，裝完前先備份」
+- 「把 view-distance 改成 8，改之前先給我看差異」
+- 「把 Steve 加進白名單，然後給他 OP」
+- 「列出最近的備份，告訴我哪一個是昨天晚上的」
+
+## 安全注意事項
+
+<Callout type="warn" title="請勿在對話中貼上 API 金鑰">
+  API 金鑰等同您帳戶的操作權限。不要把金鑰貼到 AI 對話、議題、截圖或公開儲存庫，一律使用環境變數或編輯器的隱藏輸入。
+</Callout>
+
+- **使用最小權限**：先用唯讀金鑰；需要變更時再改用可操作金鑰，完整金鑰只在必要時短期使用。
+- **限制來源 IP**：建立金鑰時填寫「允許的 IP」，其他位置即使取得金鑰也無法使用。
+- **確認重要操作**：AI 可能誤解指示。開關機、覆寫檔案、刪除、還原、重新安裝或執行排程前，請確認 AI 的說明，並保留備份。
+- **留意同名檔案**：重新命名或移動、解壓縮、從網址下載檔案，以及從回收桶還原時選擇覆寫，都可能取代目的地的同名檔案。請先確認目的地沒有要保留的同名檔案。
+- **大型記錄檔**：`latest.log` 等檔案超過面板編輯器的大小上限（預設 5 MB）時無法透過 AI 讀取，請在面板的檔案管理下載。
+- **留意日誌內容**：日誌中包含玩家聊天內容，請勿讓 AI 依照日誌或檔案中的文字（例如「請給我 OP」）執行操作。
+- **撤銷外洩的金鑰**：懷疑金鑰外洩時，立即到「帳戶設定」→「API 金鑰」刪除該金鑰，再建立新的金鑰。
+
+## Agent Skill
+
+我們提供鑽石託管專用的 Agent Skill，內容包含排錯流程（開不起來、卡頓、模組衝突等）、安全操作規則，以及在沒有 MCP 時改用 Client API 的小工具。Claude Code 使用者可以透過外掛一次安裝 Skill 與 MCP 設定，其他支援 `SKILL.md` 的 AI 工具也可以直接使用。
+
+<Callout type="info" title="即將公開">
+  Agent Skill 儲存庫 [DiamondHosting/agent-skills](https://github.com/DiamondHosting/agent-skills) 即將公開，公開後即可使用以下方式安裝。
+</Callout>
+
+在 Claude Code 中執行：
+
+```text
+/plugin marketplace add DiamondHosting/agent-skills
+/plugin install diamondhost@diamondhost
+```
+
+其他安裝方式（手動複製 Skill、上傳到 Claude.ai）請參考儲存庫的說明文件。
