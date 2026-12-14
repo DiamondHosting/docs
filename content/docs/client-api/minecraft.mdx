@@ -6,7 +6,7 @@ icon: Gamepad2
 
 ## 模組包管理
 
-<ApiBasePath>https://panel.diamondhost.tw/api/client/servers/{server}/minecraft-modpacks</ApiBasePath>
+<ApiBasePath>https://dash.diamondhost.tw/api/client/servers/{server}/minecraft-modpacks</ApiBasePath>
 
 <ApiEndpoint method="GET" path="/?provider=modrinth&page=1&page_size=20&search_query=vanilla" title="搜尋模組包" description="依供應商、頁碼與關鍵字搜尋可安裝的模組包。" />
 <ApiEndpoint method="GET" path="/versions?provider=modrinth&modpack_id=AANobbMI" title="取得模組包版本" description="列出指定供應商與模組包的可用版本。" />
@@ -27,7 +27,7 @@ icon: Gamepad2
 
 ## MCLogs 日誌管理
 
-<ApiBasePath>https://panel.diamondhost.tw/api/client/servers/{server}/mclogs</ApiBasePath>
+<ApiBasePath>https://dash.diamondhost.tw/api/client/servers/{server}/mclogs</ApiBasePath>
 
 <ApiEndpoint method="GET" path="/" title="列出已上傳日誌" description="列出伺服器先前上傳至 mclo.gs 的日誌記錄。" />
 <ApiEndpoint method="GET" path="/settings" title="取得日誌設定" description="回傳每台伺服器可保留的日誌數量上限。" />
@@ -56,7 +56,7 @@ icon: Gamepad2
 
 ## 版本切換
 
-<ApiBasePath>https://panel.diamondhost.tw/api/client/extensions/versionchanger/servers/{server}</ApiBasePath>
+<ApiBasePath>https://dash.diamondhost.tw/api/client/extensions/versionchanger/servers/{server}</ApiBasePath>
 
 <ApiEndpoint method="GET" path="/installed" title="取得已安裝版本" description="回傳目前核心類型、版本與 build 資訊。" />
 
@@ -80,7 +80,7 @@ icon: Gamepad2
 
 ## 玩家管理
 
-<ApiBasePath>https://panel.diamondhost.tw/api/client/extensions/minecraftplayermanager/servers/{server}</ApiBasePath>
+<ApiBasePath>https://dash.diamondhost.tw/api/client/extensions/minecraftplayermanager/servers/{server}</ApiBasePath>
 
 <ApiEndpoint method="GET" path="/" title="取得玩家與權限狀態" description="回傳線上玩家、OP、白名單與封鎖清單。" />
 <ApiEndpoint method="GET" path="/skin" title="取得玩家皮膚頁面" description="回傳玩家管理器使用的皮膚 HTML。" />

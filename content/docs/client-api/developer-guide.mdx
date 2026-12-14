@@ -17,7 +17,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 <Steps>
 <Step>
 ### 取得憑證
-登入您的 [鑽石託管面板](https://panel.diamondhost.tw)，前往 **「帳戶設定」->「API 金鑰」**，點擊 **「新增」**。為金鑰提供一個易辨識的名稱，並選擇程式需要的[權限範圍](/docs/client-api#權限範圍)（唯讀、可操作或完整）；建議同時填寫允許使用的 IP。金鑰以 `ptlc_` 開頭，只會在生成後顯示一次，請立即複製保存您的 Bearer Token。
+登入您的 [鑽石託管面板](https://dash.diamondhost.tw)，前往 **「帳戶設定」->「API 金鑰」**，點擊 **「新增」**。為金鑰提供一個易辨識的名稱，並選擇程式需要的[權限範圍](/docs/client-api#權限範圍)（唯讀、可操作或完整）；建議同時填寫允許使用的 IP。金鑰以 `ptlc_` 開頭，只會在生成後顯示一次，請立即複製保存您的 Bearer Token。
 </Step>
 
 <Step>
@@ -26,7 +26,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 <Tabs items={['cURL', 'Node.js', 'Python', 'Go', 'Java', 'C#']}>
   <Tab value="cURL">
     ```bash
-    curl -X GET "https://panel.diamondhost.tw/api/client" \
+    curl -X GET "https://dash.diamondhost.tw/api/client" \
       -H "Authorization: Bearer ptlc_your_secret_api_key" \
       -H "Accept: application/json"
     ```
@@ -35,7 +35,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
     ```javascript
     const axios = require('axios');
 
-    axios.get('https://panel.diamondhost.tw/api/client', {
+    axios.get('https://dash.diamondhost.tw/api/client', {
       headers: {
         'Authorization': 'Bearer ptlc_your_secret_api_key',
         'Accept': 'application/json'
@@ -54,7 +54,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
         "Accept": "application/json"
     }
 
-    response = requests.get("https://panel.diamondhost.tw/api/client", headers=headers)
+    response = requests.get("https://dash.diamondhost.tw/api/client", headers=headers)
     print(response.json())
     ```
   </Tab>
@@ -69,7 +69,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
     )
 
     func main() {
-        req, _ := http.NewRequest("GET", "https://panel.diamondhost.tw/api/client", nil)
+        req, _ := http.NewRequest("GET", "https://dash.diamondhost.tw/api/client", nil)
         req.Header.Set("Authorization", "Bearer ptlc_your_secret_api_key")
         req.Header.Set("Accept", "application/json")
 
@@ -93,7 +93,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
         public static void main(String[] args) throws Exception {
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("https://panel.diamondhost.tw/api/client"))
+                    .uri(URI.create("https://dash.diamondhost.tw/api/client"))
                     .header("Authorization", "Bearer ptlc_your_secret_api_key")
                     .header("Accept", "application/json")
                     .GET()
@@ -118,7 +118,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "ptlc_your_secret_api_key");
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            var response = await client.GetAsync("https://panel.diamondhost.tw/api/client");
+            var response = await client.GetAsync("https://dash.diamondhost.tw/api/client");
             var content = await response.Content.ReadAsStringAsync();
             Console.WriteLine(content);
         }
@@ -225,7 +225,7 @@ Wings 驗證成功後將會回傳驗證成功的通知，並開始向您推播�
 const WebSocket = require('ws');
 const axios = require('axios');
 
-const PANEL_URL = 'https://panel.diamondhost.tw';
+const PANEL_URL = 'https://dash.diamondhost.tw';
 const API_KEY = 'ptlc_your_secret_api_key';
 const UUID = 'e1b2c3d4';
 

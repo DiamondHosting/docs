@@ -97,7 +97,7 @@ export function DeveloperPortalHeader() {
           <CheckCircle2 aria-hidden="true" />
           API v1
         </span>
-        <a href="https://panel.diamondhost.tw" target="_blank" rel="noreferrer">
+        <a href="https://dash.diamondhost.tw" target="_blank" rel="noreferrer">
           控制台
           <ExternalLink aria-hidden="true" />
         </a>
