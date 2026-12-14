@@ -17,7 +17,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 <Steps>
 <Step>
 ### 取得憑證
-登入您的 [鑽石託管面板](https://panel.diamondhost.tw)，前往 **「帳戶設定」->「API 金鑰」**，點擊 **「新增」**。為金鑰提供一個易辨識的名稱，生成後複製保存您的 Bearer Token。
+登入您的 [鑽石託管面板](https://panel.diamondhost.tw)，前往 **「帳戶設定」->「API 金鑰」**，點擊 **「新增」**。為金鑰提供一個易辨識的名稱，並選擇程式需要的[權限範圍](/docs/client-api#權限範圍)（唯讀、可操作或完整）；建議同時填寫允許使用的 IP。金鑰以 `ptlc_` 開頭，只會在生成後顯示一次，請立即複製保存您的 Bearer Token。
 </Step>
 
 <Step>
@@ -27,7 +27,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
   <Tab value="cURL">
     ```bash
     curl -X GET "https://panel.diamondhost.tw/api/client" \
-      -H "Authorization: Bearer dhp_your_secret_api_key" \
+      -H "Authorization: Bearer ptlc_your_secret_api_key" \
       -H "Accept: application/json"
     ```
   </Tab>
@@ -37,7 +37,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
     axios.get('https://panel.diamondhost.tw/api/client', {
       headers: {
-        'Authorization': 'Bearer dhp_your_secret_api_key',
+        'Authorization': 'Bearer ptlc_your_secret_api_key',
         'Accept': 'application/json'
       }
     })
@@ -50,7 +50,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
     import requests
 
     headers = {
-        "Authorization": "Bearer dhp_your_secret_api_key",
+        "Authorization": "Bearer ptlc_your_secret_api_key",
         "Accept": "application/json"
     }
 
@@ -70,7 +70,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
     func main() {
         req, _ := http.NewRequest("GET", "https://panel.diamondhost.tw/api/client", nil)
-        req.Header.Set("Authorization", "Bearer dhp_your_secret_api_key")
+        req.Header.Set("Authorization", "Bearer ptlc_your_secret_api_key")
         req.Header.Set("Accept", "application/json")
 
         client := &http.Client{}
@@ -94,7 +94,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create("https://panel.diamondhost.tw/api/client"))
-                    .header("Authorization", "Bearer dhp_your_secret_api_key")
+                    .header("Authorization", "Bearer ptlc_your_secret_api_key")
                     .header("Accept", "application/json")
                     .GET()
                     .build();
@@ -115,7 +115,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
     class Program {
         static async Task Main() {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "dhp_your_secret_api_key");
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "ptlc_your_secret_api_key");
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
             var response = await client.GetAsync("https://panel.diamondhost.tw/api/client");
@@ -144,7 +144,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 <Steps>
 <Step>
 ### 向面板索取 WebSocket 認證資料
-發送 `GET` 請求至 `/api/client/servers/{server}/websocket` 以獲取一次性的 Token 和 Wings 連線位址。
+發送 `GET` 請求至 `/api/client/servers/{server}/websocket` 以獲取一次性的 Token 和 Wings 連線位址。唯讀範圍的 API 金鑰無法取得 WebSocket 認證資料（回傳 `403`）。
 
 *   **請求端點**: `/api/client/servers/{server}/websocket`
 *   **回傳範例**:
@@ -226,7 +226,7 @@ const WebSocket = require('ws');
 const axios = require('axios');
 
 const PANEL_URL = 'https://panel.diamondhost.tw';
-const API_KEY = 'dhp_your_secret_api_key';
+const API_KEY = 'ptlc_your_secret_api_key';
 const UUID = 'e1b2c3d4';
 
 async function connectToConsole() {

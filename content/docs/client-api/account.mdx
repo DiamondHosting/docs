@@ -4,6 +4,8 @@ description: 個人資料、安全設定、API 金鑰、SSH 金鑰與主題自�
 icon: UserCog
 ---
 
+import { Callout } from 'fumadocs-ui/components/callout';
+
 基礎路徑: `/api/client/account`
 
 提供使用者個人設定、帳戶安全（雙重驗證、WebAuthn）、API金鑰管理、SSH公鑰管理及主題樣式的 API 端點。
@@ -128,6 +130,10 @@ icon: UserCog
 
 ## API 金鑰管理 (API Keys)
 
+<Callout type="info">
+  帳戶相關端點（包含本節的 API 金鑰管理）只有**完整**範圍的金鑰可以使用；唯讀或可操作範圍的金鑰呼叫時會回傳 `403 Forbidden`。各範圍的說明請見[權限範圍](/docs/client-api#權限範圍)。
+</Callout>
+
 ### 列出 API 金鑰
 *   **方法**: `GET`
 *   **端點**: `/api-keys`
@@ -136,13 +142,24 @@ icon: UserCog
 ### 創建 API 金鑰
 *   **方法**: `POST`
 *   **端點**: `/api-keys`
-*   **描述**: 創建一個新的客戶端 API 金鑰。
+*   **描述**: 創建一個新的客戶端 API 金鑰。每個帳戶最多 25 把金鑰。
 *   **請求體 (JSON)**:
     ```json
     {
-      "description": "My Script Key"
+      "description": "My Script Key",
+      "allowed_ips": ["203.0.113.10"],
+      "scope": "read"
     }
     ```
+*   **欄位說明**:
+
+    | 欄位 | 必填 | 說明 |
+    | :--- | :--- | :--- |
+    | `description` | 是 | 金鑰用途說明，最多 500 字元。 |
+    | `allowed_ips` | 否 | 允許使用此金鑰的 IP 位址陣列（最多 50 筆，可使用 CIDR）。省略或空陣列表示不限制。 |
+    | `scope` | 否 | 權限範圍：`read`（唯讀）、`operate`（可操作）或 `full`（完整）。**省略時為 `full`**。 |
+
+*   **回應**: 完整金鑰只會在建立時回傳一次（`meta.secret_token`），請立即妥善保存。
 
 ### 刪除 API 金鑰
 *   **方法**: `DELETE`
