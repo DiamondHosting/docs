@@ -8,6 +8,11 @@ icon: Database
 
 <ApiEndpoint method="GET" path="/" title="列出資料庫" description="回傳伺服器的資料庫、主機、連線埠與使用者名稱。" />
 
+回應預設不含密碼。需要密碼時，請在網址加上 `?include=password`，密碼會在每個資料庫的 `attributes.relationships.password.attributes.password`。
+
+- **唯讀範圍的 API 金鑰**拿不到密碼：加上 `?include=password` 仍會回傳清單，但不會有 `relationships` 欄位。
+- **副使用者**需要「檢視資料庫密碼」權限（`database.view_password`），沒有這項權限時同樣不會有 `relationships` 欄位。
+
 <ApiEndpoint method="POST" path="/" title="建立資料庫" description="database 是資料庫名稱，remote 用於限制可連線來源。">
 
 ```json

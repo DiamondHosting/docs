@@ -29,3 +29,16 @@ icon: Users
 
 </ApiEndpoint>
 <ApiEndpoint method="DELETE" path="/{user}" title="移除副使用者" description="撤銷指定使用者對伺服器的所有存取權。" />
+
+## 安裝模組包與切換核心需要的權限
+
+以下操作會重新安裝伺服器或更換核心，副使用者必須具備對應的權限；缺少任何一項時會回傳 `403 Forbidden`。
+
+| 操作 | 需要的權限 |
+| :--- | :--- |
+| 安裝模組包 | 重新安裝伺服器（`settings.reinstall`） |
+| 安裝模組包，並清空伺服器檔案 | 重新安裝伺服器（`settings.reinstall`）、刪除檔案（`file.delete`） |
+| 在「核心切換」頁切換核心 | 修改啟動設定（`startup.update`）、重新安裝伺服器（`settings.reinstall`） |
+| 在「更換核心」頁安裝其他版本 | 更換伺服器核心版本（`version.change`） |
+
+使用 API 金鑰操作時，金鑰的權限不會超過您在該伺服器的權限。
