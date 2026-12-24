@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { ApiCopyButton } from '@/components/api-copy-button';
 import { ApiCodeExamples } from '@/components/api-code-examples';
+import { apiSections } from '@/lib/api-sections';
 import {
   Archive,
   CalendarClock,
@@ -13,6 +14,7 @@ import {
   FileCode2,
   Gamepad2,
   Globe2,
+  type LucideIcon,
   Network,
   Server,
   TerminalSquare,
@@ -105,31 +107,34 @@ export function DeveloperPortalHeader() {
   );
 }
 
-const sections = [
-  { href: '/docs/client-api/servers', icon: Server, title: '伺服器管理', description: '伺服器資訊、資源監控、電源與控制台操作' },
-  { href: '/docs/client-api/files', icon: FileCode2, title: '檔案管理', description: '瀏覽、讀寫、上下載、壓縮與權限管理' },
-  { href: '/docs/client-api/databases', icon: Database, title: '資料庫管理', description: '建立資料庫、更新密碼與刪除資源' },
-  { href: '/docs/client-api/backups', icon: Archive, title: '備份管理', description: '建立、下載、鎖定、還原與刪除備份' },
-  { href: '/docs/client-api/schedules', icon: CalendarClock, title: '排程任務', description: '建立排程、管理任務與立即執行' },
-  { href: '/docs/client-api/network', icon: Network, title: '網路管理', description: '分配連接埠、主連接埠與備註設定' },
-  { href: '/docs/client-api/users', icon: Users, title: '副使用者管理', description: '邀請成員、調整權限與移除使用者' },
-  { href: '/docs/client-api/extensions', icon: Globe2, title: '子網域', description: '子網域與 DNS 綁定管理' },
-  { href: '/docs/client-api/minecraft', icon: Gamepad2, title: 'Minecraft API', description: '模組包、版本切換、日誌與玩家管理' },
-];
+const sectionIcons: Record<(typeof apiSections)[number]['href'], LucideIcon> = {
+  '/docs/client-api/servers': Server,
+  '/docs/client-api/files': FileCode2,
+  '/docs/client-api/databases': Database,
+  '/docs/client-api/backups': Archive,
+  '/docs/client-api/schedules': CalendarClock,
+  '/docs/client-api/network': Network,
+  '/docs/client-api/users': Users,
+  '/docs/client-api/extensions': Globe2,
+  '/docs/client-api/minecraft': Gamepad2,
+};
 
 export function ApiOverview() {
   return (
     <div className="api-overview-grid">
-      {sections.map(({ href, icon: Icon, title, description }) => (
-        <Link href={href} className="api-overview-card" key={href}>
-          <span className="api-overview-icon"><Icon aria-hidden="true" /></span>
-          <span className="api-overview-copy">
-            <strong>{title}</strong>
-            <span>{description}</span>
-          </span>
-          <ChevronRight className="api-overview-arrow" aria-hidden="true" />
-        </Link>
-      ))}
+      {apiSections.map(({ href, title, description }) => {
+        const Icon = sectionIcons[href];
+        return (
+          <Link href={href} className="api-overview-card" key={href}>
+            <span className="api-overview-icon"><Icon aria-hidden="true" /></span>
+            <span className="api-overview-copy">
+              <strong>{title}</strong>
+              <span>{description}</span>
+            </span>
+            <ChevronRight className="api-overview-arrow" aria-hidden="true" />
+          </Link>
+        );
+      })}
     </div>
   );
 }

@@ -25,7 +25,7 @@ export function getPageMarkdownUrl(page: InferPageType<typeof source>) {
 }
 
 export async function getLLMText(page: InferPageType<typeof source>) {
-  const processed = (page.data as { _markdown?: string })._markdown || '';
+  const processed = (await page.data.getText('processed')).trim();
 
   return `# ${page.data.title} (${page.url})
 
