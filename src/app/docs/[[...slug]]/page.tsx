@@ -19,12 +19,12 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const page = source.getPage(slug);
   if (!page) notFound();
   const isDeveloperPage = slug[0] === 'client-api';
-  const pageToc = (page.data as any).toc ?? [];
+  const pageToc = page.data.toc ?? [];
   const visibleToc = isDeveloperPage
     ? pageToc.filter((item: { depth: number }) => item.depth <= 2)
     : pageToc;
 
-  const { body: MDX } = page.data as any;
+  const { body: MDX } = page.data;
   const markdownUrl = getPageMarkdownUrl(page).url;
 
   const gitConfig = {
@@ -37,7 +37,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
     <DocsPage
       className={isDeveloperPage ? 'developer-doc-page' : undefined}
       toc={visibleToc}
-      full={(page.data as any).full}
+      full={page.data.full}
       tableOfContent={{ style: isDeveloperPage ? 'normal' : 'clerk' }}
     >
       {isDeveloperPage ? <DeveloperPortalHeader /> : null}

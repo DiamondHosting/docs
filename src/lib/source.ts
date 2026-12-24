@@ -18,14 +18,14 @@ export function getPageImage(page: InferPageType<typeof source>) {
 }
 
 export function getPageMarkdownUrl(page: InferPageType<typeof source>) {
-  const filePath = (page as any).file?.path || '';
+  const filePath = (page as { file?: { path?: string } }).file?.path || '';
   return {
     url: filePath ? `https://raw.githubusercontent.com/DiamondHosting/docs/main/content/docs/${filePath}` : '#',
   };
 }
 
 export async function getLLMText(page: InferPageType<typeof source>) {
-  const processed = (page.data as any)._markdown || '';
+  const processed = (await page.data.getText('processed')).trim();
 
   return `# ${page.data.title} (${page.url})
 

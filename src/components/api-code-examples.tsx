@@ -172,15 +172,17 @@ export function ApiCodeExamples({
   const options = languages === 'all' ? allLanguages : commonLanguages;
   const [language, setLanguage] = useState<Language>(options[0]);
   const [copied, setCopied] = useState(false);
-  const [highlighted, setHighlighted] = useState('');
+  const [highlighted, setHighlighted] = useState({ code: '', language: '', html: '' });
   const code = useMemo(
     () => buildExample(language, method, path, requestBody, requestBodyType),
     [language, method, path, requestBody, requestBodyType],
   );
+  // 切換語言後，新的上色結果完成前先顯示純文字。
+  const highlightedHtml =
+    highlighted.code === code && highlighted.language === language ? highlighted.html : '';
 
   useEffect(() => {
     let cancelled = false;
-    setHighlighted('');
 
     void import('shiki').then(async ({ codeToHtml }) => {
       const html = await codeToHtml(code, {
@@ -201,7 +203,7 @@ export function ApiCodeExamples({
           },
         ],
       });
-      if (!cancelled) setHighlighted(html);
+      if (!cancelled) setHighlighted({ code, language, html });
     });
 
     return () => {
@@ -251,10 +253,10 @@ export function ApiCodeExamples({
           ))}
         </div>
         <div className="api-example-code">
-          {highlighted ? (
+          {highlightedHtml ? (
             <div
               className="api-shiki-output"
-              dangerouslySetInnerHTML={{ __html: highlighted }}
+              dangerouslySetInnerHTML={{ __html: highlightedHtml }}
             />
           ) : (
             <pre><code>{code}</code></pre>

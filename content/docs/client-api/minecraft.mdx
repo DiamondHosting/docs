@@ -25,6 +25,8 @@ icon: Gamepad2
 
 </ApiEndpoint>
 
+安裝模組包需要完整範圍的 API 金鑰。副使用者另外需要「重新安裝伺服器」權限（`settings.reinstall`）；`delete_server_files` 為 `true` 時，還需要「刪除檔案」權限（`file.delete`）。缺少權限時會回傳 `403 Forbidden`。
+
 ## MCLogs 日誌管理
 
 <ApiBasePath>https://dash.diamondhost.tw/api/client/servers/{server}/mclogs</ApiBasePath>
@@ -71,6 +73,8 @@ icon: Gamepad2
 ```
 
 </ApiEndpoint>
+
+安裝新版本需要完整範圍的 API 金鑰。副使用者另外需要「更換伺服器核心版本」權限（`version.change`）；`delete_files` 為 `true` 時，還需要「刪除檔案」權限（`file.delete`）。缺少權限時會回傳 `403 Forbidden`。
 
 <ApiEndpoint method="GET" path="/install/status/{installation}" title="取得版本安裝狀態" description="以 installation ID 查詢安裝進度。" />
 <ApiEndpoint method="GET" path="/install/latest" title="取得最近安裝記錄" description="取得最近一次版本安裝工作。" />
